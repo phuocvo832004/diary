@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Define keyframes for modal animations */
+@keyframes modal-in {
+  0% { opacity: 0; transform: scale(0.9) translateY(20%); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes modal-out {
+  0% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.9) translateY(20%); }
+}

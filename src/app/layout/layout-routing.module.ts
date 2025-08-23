@@ -8,9 +8,7 @@ const routes: Routes = [
     component: LayoutComponent,
     children: [
       { path: '', redirectTo: 'journal', pathMatch: 'full' },
-      { path: 'journal', loadChildren: () => import('../journal/journal.module').then(m => m.JournalModule) },
-      { path: 'timeline', loadChildren: () => import('../timeline/timeline.module').then(m => m.TimelineModule) },
-      { path: 'chat', loadChildren: () => import('../chat/chat.module').then(m => m.ChatModule) },
+      { path: 'journal', loadChildren: () => import('../features/journal-weekly/journal-weekly.component').then(m => m.JournalWeeklyComponent) },
     ]
   }
 ];

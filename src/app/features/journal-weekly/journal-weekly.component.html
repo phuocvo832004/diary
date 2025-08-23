@@ -1,0 +1,139 @@
+<div class="flex h-screen bg-gray-50">
+  <!-- Sidebar -->
+  <aside
+    #sidebar
+    [ngStyle]="{ 'width.px': sidebarWidth }"
+    class="relative bg-gradient-to-r from-white to-gray-50 border-r border-gray-200 p-4 flex flex-col shadow-md transition-all duration-300 ease-in-out"
+    style="will-change: width;"
+    [class.collapsed]="isCollapsed"
+    (keydown)="onKeyDown($event)"
+    role="navigation"
+    aria-label="Main Menu"
+  >
+    <!-- Sidebar header -->
+    <div class="mb-6">
+      <h2 class="text-xl font-semibold text-gray-800">Menu</h2>
+      <button
+        *ngIf="sidebarWidth > 200"
+        (click)="toggleCollapse()"
+        class="mt-2 px-3 py-1 text-sm text-gray-600 hover:text-gray-800 rounded-full hover:bg-gray-100 transition"
+      >
+        {{ isCollapsed ? 'Expand' : 'Collapse' }}
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 space-y-2">
+      <a
+        href="#"
+        class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors group"
+        [class.bg-gray-200]="isActive('journal')"
+        (click)="navigate('journal', $event)"
+      >
+        <span class="text-xl group-hover:scale-110">📘</span>
+        <span class="text-gray-700 group-hover:text-gray-900">Nhật ký</span>
+      </a>
+      <a
+        href="#"
+        class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors group"
+        [class.bg-gray-200]="isActive('timeline')"
+        (click)="navigate('timeline', $event)"
+      >
+        <span class="text-xl group-hover:scale-110">📈</span>
+        <span class="text-gray-700 group-hover:text-gray-900">Timeline</span>
+      </a>
+      <a
+        href="#"
+        class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors group"
+        [class.bg-gray-200]="isActive('chat')"
+        (click)="navigate('chat', $event)"
+      >
+        <span class="text-xl group-hover:scale-110">💬</span>
+        <span class="text-gray-700 group-hover:text-gray-900">Chat</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main class="flex-1 p-6 overflow-auto">
+    <!-- Week navigation -->
+    <div class="flex justify-center items-center mb-6 gap-6">
+      <button
+        (click)="prevWeek()"
+        [disabled]="currentWeek === 0"
+        class="p-2 rounded-full bg-white shadow hover:bg-gray-100 transition disabled:opacity-50"
+      >‹</button>
+
+      <div class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full font-medium text-lg">
+        {{ weekLabel }}
+      </div>
+
+      <button
+        (click)="nextWeek()"
+        [disabled]="currentWeek === totalWeeks - 1"
+        class="p-2 rounded-full bg-white shadow hover:bg-gray-100 transition disabled:opacity-50"
+      >›</button>
+    </div>
+
+    <!-- Card container -->
+    <div 
+      class="relative flex justify-center items-center min-h-[22rem] card-container"
+      (mouseleave)="hoverIndex = null"
+    >
+      <ng-container *ngFor="let entry of currentWeekEntries; let i = index">
+        <ng-container *ngIf="entry as e; else skeleton">
+          <div
+            class="card cursor-pointer"
+            [class.hovered]="hoverIndex === i"
+            [class.shifted]="hoverIndex !== null && i > hoverIndex"
+            (mouseenter)="hoverIndex = i"
+            (click)="openDetail(e)"
+          >
+            <div class="flex items-center justify-between mb-2 text-sm text-gray-500">
+              <span>🗓️ {{ e.date }}</span>
+              <span>{{ e.feeling }}</span>
+            </div>
+            <h4 class="font-semibold text-gray-800 mb-1">{{ e.title }}</h4>
+            <p class="text-gray-600 text-sm line-clamp-3">{{ e.content }}</p>
+          </div>
+        </ng-container>
+
+        <!-- Skeleton khi chưa có entry -->
+        <ng-template #skeleton>
+          <div class="card animate-pulse space-y-3">
+            <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+            <div class="h-6 bg-gray-200 rounded w-3/4"></div>
+            <div class="h-4 bg-gray-200 rounded w-full"></div>
+            <button
+              class="mt-4 w-full h-8 bg-blue-200 rounded hover:bg-blue-300 transition"
+              (click)="openFormFor(weekLabel.split(' → ')[0])"
+            >+ Thêm nhật ký</button>
+          </div>
+        </ng-template>
+      </ng-container>
+    </div>
+  </main>
+
+  <!-- Entry detail modal -->
+  <app-entry-detail-modal
+    *ngIf="selectedEntry"
+    [entry]="selectedEntry"
+    (close)="closeDetail()"
+  ></app-entry-detail-modal>
+
+  <!-- Entry form modal -->
+  <div *ngIf="showForm" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl w-11/12 sm:w-2/3 lg:w-1/2 p-6 relative shadow-lg">
+      <button
+        (click)="closeForm()"
+        class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition"
+      >✕</button>
+
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Thêm nhật ký ({{ formDate }})</h2>
+      <!-- Form content giữ nguyên -->
+      <form [formGroup]="entryForm" (ngSubmit)="submitForm()" class="space-y-4">
+        <!-- input fields ... -->
+      </form>
+    </div>
+  </div>
+</div>

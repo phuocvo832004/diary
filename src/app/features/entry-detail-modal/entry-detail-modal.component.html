@@ -1,0 +1,62 @@
+<!-- Backdrop -->
+<div
+  class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 transition-opacity"
+  (click)="onClose()"
+>
+  <!-- Modal -->
+  <div
+    class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 relative transform transition-transform duration-300 ease-out"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Close button -->
+    <button
+      (click)="onClose()"
+      class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition"
+      aria-label="Close"
+    >
+      ✕
+    </button>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-2xl font-semibold text-gray-800">{{ entry.title }}</h2>
+        <p class="text-sm text-gray-500">🗓️ {{ entry.date }} • {{ entry.feeling }}</p>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="prose prose-sm max-w-none text-gray-700 mb-4">
+      {{ entry.content }}
+    </div>
+
+    <!-- Media -->
+    <div *ngIf="entry.media?.length" class="grid grid-cols-2 gap-4 mb-4">
+      <ng-container *ngFor="let file of entry.media">
+        <ng-container *ngIf="file.type.startsWith('image/')">
+          <img
+            [src]="URL.createObjectURL(file)"
+            class="w-full h-48 object-cover rounded-lg"
+          />
+        </ng-container>
+        <ng-container *ngIf="file.type.startsWith('video/')">
+          <video
+            [src]="URL.createObjectURL(file)"
+            class="w-full h-48 object-cover rounded-lg"
+            controls
+          ></video>
+        </ng-container>
+      </ng-container>
+    </div>
+
+    <!-- Actions -->
+    <div class="text-right">
+      <button
+        (click)="onClose()"
+        class="px-4 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition"
+      >
+        Đóng
+      </button>
+    </div>
+  </div>
+</div>
