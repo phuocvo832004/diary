@@ -1,62 +1,97 @@
 <div class="flex h-screen bg-gray-50">
+  <!-- Mobile toggle button -->
+  <button
+    class="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-md bg-white shadow"
+    (click)="toggleCollapse()"
+  >
+    ☰
+  </button>
+
   <!-- Sidebar -->
   <aside
     #sidebar
-    [ngStyle]="{ 'width.px': sidebarWidth }"
-    class="relative bg-gradient-to-r from-white to-gray-50 border-r border-gray-200 p-4 flex flex-col shadow-md transition-all duration-300 ease-in-out"
-    style="will-change: width;"
+    class="sidebar relative bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 p-4 flex flex-col shadow-md transition-all duration-300 ease-in-out"
     [class.collapsed]="isCollapsed"
-    (keydown)="onKeyDown($event)"
     role="navigation"
     aria-label="Main Menu"
   >
     <!-- Sidebar header -->
-    <div class="mb-6">
-      <h2 class="text-xl font-semibold text-gray-800">Menu</h2>
-      <button
-        *ngIf="sidebarWidth > 200"
-        (click)="toggleCollapse()"
-        class="mt-2 px-3 py-1 text-sm text-gray-600 hover:text-gray-800 rounded-full hover:bg-gray-100 transition"
-      >
-        {{ isCollapsed ? 'Expand' : 'Collapse' }}
-      </button>
+    <div class="flex items-center gap-3 mb-6">
+      <img src="/favicon.ico" alt="Logo" class="w-8 h-8 rounded-lg shadow" />
+      <h2 class="text-lg font-bold text-gray-800 truncate label">Diary App</h2>
     </div>
 
     <!-- Navigation -->
-    <nav class="flex-1 space-y-2">
+    <nav class="flex-1 space-y-2 mt-2">
       <a
         href="#"
-        class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors group"
-        [class.bg-gray-200]="isActive('journal')"
+        aria-label="Nhật ký"
+        title="Nhật ký"
+        class="flex items-center gap-3 p-2 rounded-lg relative group"
+        [class.active-item]="isActive('journal')"
         (click)="navigate('journal', $event)"
       >
-        <span class="text-xl group-hover:scale-110">📘</span>
-        <span class="text-gray-700 group-hover:text-gray-900">Nhật ký</span>
+        <span *ngIf="isActive('journal')" class="indicator"></span>
+        <span class="text-xl transition-transform group-hover:scale-110">📘</span>
+        <span class="label text-gray-700 group-hover:text-gray-900">Nhật ký</span>
       </a>
+
       <a
         href="#"
-        class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors group"
-        [class.bg-gray-200]="isActive('timeline')"
+        aria-label="Timeline"
+        title="Timeline"
+        class="flex items-center gap-3 p-2 rounded-lg relative group"
+        [class.active-item]="isActive('timeline')"
         (click)="navigate('timeline', $event)"
       >
-        <span class="text-xl group-hover:scale-110">📈</span>
-        <span class="text-gray-700 group-hover:text-gray-900">Timeline</span>
+        <span *ngIf="isActive('timeline')" class="indicator"></span>
+        <span class="text-xl transition-transform group-hover:scale-110">📈</span>
+        <span class="label text-gray-700 group-hover:text-gray-900">Timeline</span>
       </a>
+
       <a
         href="#"
-        class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors group"
-        [class.bg-gray-200]="isActive('chat')"
+        aria-label="Chat"
+        title="Chat"
+        class="flex items-center gap-3 p-2 rounded-lg relative group"
+        [class.active-item]="isActive('chat')"
         (click)="navigate('chat', $event)"
       >
-        <span class="text-xl group-hover:scale-110">💬</span>
-        <span class="text-gray-700 group-hover:text-gray-900">Chat</span>
+        <span *ngIf="isActive('chat')" class="indicator"></span>
+        <span class="text-xl transition-transform group-hover:scale-110">💬</span>
+        <span class="label text-gray-700 group-hover:text-gray-900">Chat</span>
       </a>
     </nav>
+
+    <!-- Collapse toggle -->
+    <div class="mt-6">
+      <button
+        (click)="toggleCollapse()"
+        class="w-full flex items-center justify-center gap-2 py-2 rounded-lg hover:bg-gray-100 transition text-sm text-gray-600"
+        [attr.aria-label]="isCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'"
+        title="{{ isCollapsed ? 'Mở rộng' : 'Thu gọn' }}"
+      >
+        <img
+          *ngIf="isCollapsed"
+          src="/expand.png"
+          alt="Mở rộng"
+          class="w-5 h-5"
+          (click)="toggleCollapse()"
+        />
+        <img
+          *ngIf="!isCollapsed"
+          src="/collapse.png"
+          alt="Thu gọn"
+          class="w-5 h-5"
+        />
+        <span class="label">{{ isCollapsed ? "Expand" : "Collapse" }}</span>
+      </button>
+    </div>
   </aside>
 
   <!-- Main content -->
   <main class="flex-1 p-6 overflow-auto">
-    <!-- Week navigation -->
+  <!-- Week navigation -->
     <div class="flex justify-center items-center mb-6 gap-6">
       <button
         (click)="prevWeek()"
@@ -76,29 +111,72 @@
     </div>
 
     <!-- Card container -->
-    <div 
+    <div
       class="relative flex justify-center items-center min-h-[22rem] card-container"
-      (mouseleave)="hoverIndex = null"
+      (mouseleave)="onHover(null)"
     >
-      <ng-container *ngFor="let entry of currentWeekEntries; let i = index">
+      <ng-container *ngFor="let entry of currentWeekEntries; let i = index; trackBy: trackByIndex">
         <ng-container *ngIf="entry as e; else skeleton">
           <div
             class="card cursor-pointer"
+            attr.data-card-index="{{i}}"
             [class.hovered]="hoverIndex === i"
             [class.shifted]="hoverIndex !== null && i > hoverIndex"
-            (mouseenter)="hoverIndex = i"
-            (click)="openDetail(e)"
+            [class.expanded]="expandedIndex === i"
+            (mouseenter)="onHover(i)"
+            (click)="toggleExpand(i, e)"
           >
-            <div class="flex items-center justify-between mb-2 text-sm text-gray-500">
-              <span>🗓️ {{ e.date }}</span>
-              <span>{{ e.feeling }}</span>
+            <div class="card-content">
+              <div class="sticky top-0 bg-white z-10 pb-2">
+                <div class="flex items-center justify-between mb-2 text-sm text-gray-500">
+                  <span>🗓️ {{ e.date }}</span>
+                  <span>{{ e.feeling }}</span>
+                  <button *ngIf="expandedIndex === i && !floatingRef" 
+                    class="ml-auto text-gray-400 hover:text-gray-600 transition-colors"
+                    (click)="closeExpanded($event)">✕</button>
+                </div>
+                <h4 class="font-semibold text-gray-800 mb-1">{{ e.title }}</h4>
+              </div>
+              <div [class.max-h-[calc(100%-4rem)] class="overflow-y-auto">
+                <p class="text-gray-600 text-sm" [class.line-clamp-3]="expandedIndex !== i">{{ e.content }}</p>
+              </div>
             </div>
-            <h4 class="font-semibold text-gray-800 mb-1">{{ e.title }}</h4>
-            <p class="text-gray-600 text-sm line-clamp-3">{{ e.content }}</p>
+            
+            <div *ngIf="expandedIndex === i && !floatingRef" class="card-sidebar">
+              <div class="sticky top-0 bg-white z-10 pb-4">
+                <h5 class="font-medium text-gray-700">Comments</h5>
+              </div>
+              
+              <div class="flex-1 overflow-y-auto">
+                <div class="space-y-4 mb-4">
+                  <div *ngFor="let comment of getComments(e)" class="p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="font-medium text-sm text-gray-700">User</span>
+                      <span class="text-xs text-gray-500">{{ comment.date }}</span>
+                    </div>
+                    <p class="text-sm text-gray-600">{{ comment.text }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sticky bottom-0 bg-white pt-2">
+                <textarea 
+                  class="w-full p-2 border rounded-lg resize-none mb-2 focus:ring-2 focus:ring-blue-200 focus:border-blue-400" 
+                  rows="3"
+                  placeholder="Add a comment..."
+                  [(ngModel)]="newComment"
+                ></textarea>
+                <button 
+                  class="w-full bg-blue-500 text-white rounded-lg py-2 hover:bg-blue-600 transition-colors"
+                  (click)="addComment(e)">
+                  Add Comment
+                </button>
+              </div>
+            </div>
           </div>
         </ng-container>
 
-        <!-- Skeleton khi chưa có entry -->
+        <!-- Skeleton -->
         <ng-template #skeleton>
           <div class="card animate-pulse space-y-3">
             <div class="h-4 bg-gray-200 rounded w-1/2"></div>
@@ -129,8 +207,9 @@
         class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition"
       >✕</button>
 
-      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Thêm nhật ký ({{ formDate }})</h2>
-      <!-- Form content giữ nguyên -->
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">
+        Thêm nhật ký ({{ formDate }})
+      </h2>
       <form [formGroup]="entryForm" (ngSubmit)="submitForm()" class="space-y-4">
         <!-- input fields ... -->
       </form>

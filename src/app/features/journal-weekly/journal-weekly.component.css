@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
 /* -------- Sidebar -------- */
-aside {
-  min-width: 60px;
+.sidebar {
+  width: 260px;
+  min-width: 64px;
+  transition: width 0.3s ease-in-out, background 0.2s ease-in-out;
+  overflow: hidden;
 }
-.collapsed nav a span:last-child {
-  display: none;
+.sidebar.collapsed {
+  width: 64px;
 }
-.collapsed nav a {
-  justify-content: center;
+
+/* Logo giữ nguyên kích thước */
+.sidebar img {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  object-fit: cover;
 }
-.transition-all {
-  transition-property: width, opacity, transform;
+
+/* Label fade + shrink */
+.label {
+  display: inline-block;
+  opacity: 1;
+  width: auto;
+  transition: opacity 0.25s ease-in-out, width 0.25s ease-in-out, margin 0.25s ease-in-out;
+  white-space: nowrap;
 }
-nav a span {
+.sidebar.collapsed .label {
+  opacity: 0;
+  width: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Nav item alignment */
+nav a {
   display: flex;
   align-items: center;
-  height: 24px;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  transition: padding 0.2s ease, background 0.2s ease;
+  position: relative;
 }
 nav a span.text-xl {
-  font-size: 1.5rem;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}
+.sidebar.collapsed nav a {
+  justify-content: center;
+  padding: 0.5rem 0; /* không tạo khoảng trống dư thừa */
+  gap: 0;
+}
+
+/* Active indicator bar */
+.indicator {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 60%;
+  background: #3b82f6;
+  border-radius: 2px;
+}
+.active-item {
+  background: linear-gradient(to right, #eff6ff, #dbeafe);
+}
+
+/* Tooltip khi collapse */
+.sidebar.collapsed nav a:hover::after {
+  content: attr(title);
+  position: absolute;
+  left: 72px;
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 100;
 }
 
 /* -------- Card layout -------- */
@@ -29,30 +94,70 @@ nav a span.text-xl {
   justify-content: center;
   align-items: center;
   position: relative;
-  gap: 0; /* overlap cards bằng margin-left */
+  gap: 0;
 }
-
-/* Base card */
 .card {
-  width: 12rem;
-  height: 18rem;
-  margin-left: -60px; /* tạo hiệu ứng overlap */
+  width: 16rem;
+  height: 24rem;
+  margin-left: -60px;
   background: #fff;
   border-radius: 0.75rem;
   border: 1px solid #e5e7eb;
   box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1),
               0 4px 6px -2px rgba(0,0,0,0.05);
-  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1),
-              margin-left 0.3s ease,
-              box-shadow 0.3s ease,
-              opacity 0.3s ease;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   z-index: 1;
   padding: 1.25rem;
   flex-shrink: 0;
+  transform-origin: center center;
+  will-change: transform, width, height, margin;
+  transform-style: preserve-3d;
 }
 
-/* Hovered card nổi bật */
+.card.expanded {
+  position: fixed;
+  top: 50vh;
+  left: 50vw;
+  transform: translate(-50%, -50%);
+  width: 70vw;
+  height: 80vh;
+  margin: 0;
+  z-index: 1000;
+  display: flex;
+  gap: 2rem;
+  overflow: hidden; /* Prevent content overflow */
+  background: white; /* Ensure background is solid */
+}
+
+.card.expanded .card-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 1rem;
+  max-height: 100%; /* Ensure content doesn't overflow */
+}
+
+.card.expanded .card-sidebar {
+  width: 300px;
+  border-left: 1px solid #e5e7eb;
+  padding-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%; /* Ensure sidebar doesn't overflow */
+  overflow: hidden; /* Container for flex layout */
+}
+
+/* Ensure proper stacking context */
+.card-container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ensure proper card visibility when not expanded */
+.card:not(.expanded) {
+  position: relative;
+  transform-origin: center center;
+}
 .card.hovered {
   transform: translateY(-20px) scale(1.05);
   z-index: 10;
@@ -60,19 +165,26 @@ nav a span.text-xl {
               0 10px 10px -5px rgba(0,0,0,0.04);
   opacity: 1;
 }
-
-/* Các card phía sau hover → dịch sang phải */
 .card.shifted {
   transform: translateX(40px);
 }
-
-/* Khi hover container → các card khác mờ nhẹ */
 .card-container:hover .card {
   opacity: 0.9;
 }
 
 /* -------- Responsive -------- */
 @media (max-width: 640px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: -260px;
+    z-index: 50;
+    transition: left 0.3s ease;
+  }
+  .sidebar:not(.collapsed) {
+    left: 0;
+  }
   .card-container {
     flex-direction: column;
     align-items: center;
