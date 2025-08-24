@@ -1,5 +1,39 @@
 @import "tailwindcss";
 
+
+:host {
+  display: block;
+  min-height: 100vh;
+  /* background image served from project root (public/main.jpg) */
+  background-image: url('/main.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #f3f4f6; /* fallback */
+}
+
+/* use a class on the root container to ensure Tailwind utility doesn't override */
+.journal-root {
+  background-image: url('/main.jpg') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed;
+}
+
+/* add a subtle overlay so white cards remain readable */
+.journal-root::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.65);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ensure main children are above overlay */
+.journal-root > * { position: relative; z-index: 1; }
+
 /* -------- Sidebar -------- */
 .sidebar {
   width: 260px;
